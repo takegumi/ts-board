@@ -43,7 +43,7 @@ select{min-height:44px;border:1px solid var(--line);background:var(--bg);border-
 <span id="tools"></span><span id="rest"><input id="citem" list="items" autocomplete="off" aria-label="数える項目の名前" placeholder="数える項目の名前" hidden><i></i><span id="cols"></span>
 <select id="wid" aria-label="線の太さ"><option value="1.5">細い</option><option value="3" selected>ふつう</option><option value="6">太い</option></select><i></i>
 <button id="undo">戻る</button><button id="redo">進む</button><i></i>
-<button id="fit">全体</button><button id="rot">向きを変える</button><button id="cal" aria-pressed="false">縮尺合わせ</button><button id="png" hidden>画像で保存</button><button id="list" aria-expanded="false">一覧</button></span>
+<button id="fit">全体</button><button id="rot">向きを変える</button><button id="cal" aria-pressed="false">縮尺合わせ</button><button id="png" hidden>画像で保存</button><button id="list" aria-expanded="false">一覧</button><button id="nxt" disabled>次の書類へ</button></span>
 </div>
 <style>
 #acts,#tools,#rest{display:contents}#more{display:none}
@@ -54,7 +54,7 @@ html,body{height:100dvh}header{order:1;flex-wrap:wrap;gap:6px;padding:4px 8px;al
 #acts{display:none;position:absolute;right:8px;top:calc(100% + 4px);background:var(--bg);border:2px solid var(--ink);border-radius:6px;padding:8px;flex-direction:column;gap:6px;min-width:190px;box-shadow:0 4px 16px #0006}body.more #acts{display:flex}#acts button{align-self:stretch;margin:0;text-align:left}
 main{order:2}#bar{order:3;display:block;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));overflow:visible}
 #tools,#rest{display:flex;gap:6px;overflow-x:auto;padding:0 8px;scrollbar-width:none}#tools::-webkit-scrollbar,#rest::-webkit-scrollbar{display:none}#rest{margin-top:6px}#tools button{min-height:48px;padding:0 14px;font-size:16px}
-#tools [data-t=maru]{order:-9}#tools [data-t=text]{order:-8}#tools [data-t=mark]{order:-7}#tools [data-t=fix]{order:-6}#tools [data-t=era]{order:-5}#tools [data-t=sel]{order:-10}#tools [data-t=sel],#tools [data-t=fix]{font-size:15px;padding:0 10px}#rest i{display:none}#undo{order:-6}#redo{order:-5}#list{order:-4}#citem{order:-7}
+#tools [data-t=maru]{order:-9}#tools [data-t=text]{order:-8}#tools [data-t=mark]{order:-7}#tools [data-t=fix]{order:-6}#tools [data-t=era]{order:-5}#tools [data-t=sel]{order:-10}#tools [data-t=sel],#tools [data-t=fix]{font-size:15px;padding:0 10px}#rest i{display:none}#undo{order:-6}#redo{order:-5}#list{order:-4}#nxt{order:-3}#undo,#redo,#list,#nxt{padding:0 10px;font-size:15px}#citem{order:-7}
 #tip{top:8px;bottom:auto!important;left:8px!important;font-size:13px;opacity:.86;max-width:calc(100% - 16px)}#tip.off{display:none}
 #nt,#ed,#fxp{left:8px!important;top:8px!important;width:calc(100% - 16px)!important}#nt{flex-wrap:wrap}#ntv{flex:1 1 60%!important}#nt #ntw{flex:1 1 40%!important;border-left:0;border-top:1px solid var(--line)}#ed input{flex:1;width:auto}#fxp{max-height:calc(100% - 16px)}
 aside{z-index:5!important;max-height:70%!important}#sideX{display:block!important}#empty h2{font-size:25px}
@@ -309,7 +309,7 @@ function finish(){if(!eb)return;clearTimeout(et);const[id,old]=eb;eb=null;const 
 for(const f in FL)$(f).addEventListener('input',()=>{const m=marks.get(shown);if(!m)return;const v=$(f).value;if(f=='f_txt'&&!v.trim())return;if(eb&&eb[0]!=shown)finish();if(!eb)eb=[shown,m];marks.set(shown,{...m,[FL[f]]:v});result(marks.get(shown));draw();clearTimeout(et);et=setTimeout(finish,700)});
 for(const f in FL)$(f).addEventListener('blur',finish);
 function result(m){const g=geo(m);$('res').textContent=!isN(m)||!g.P?'':(m.t=='area'?'周長 '+fmt(g.P)+' mm　床面積 '+g.A.toFixed(2)+' ㎡　':'')+(g.F?'型枠 '+g.F.toFixed(2)+' ㎡（目安）':'')}
-function ui(open){{const a=cur?[...marks.values()].filter(m=>pagesOf().includes(m.d)):[];$('cln').hidden=!(a.some(m=>m.t=='fix')&&a.some(m=>m.t!='fix'))}$('pdf').disabled=$('prt').disabled=$('tocl').disabled=!cur||saving;if(shown!=sel)finish();const m=marks.get(sel);$('det').hidden=!m;if(m){const g=geo({...m,L:'',W:''});$('dt').textContent=(m.n?m.n+'番 ':'')+KIND[m.t];$('f_dim').hidden=!isC(m);$('f_more').hidden=!isN(m);$('f_txtw').hidden=m.t!='text';$('lL').hidden=m.t=='area';$('lW').hidden=m.t!='rect';$('lS').hidden=m.t!='line';
+function ui(open){{const a=cur?[...marks.values()].filter(m=>pagesOf().includes(m.d)):[];$('cln').hidden=!(a.some(m=>m.t=='fix')&&a.some(m=>m.t!='fix'))}$('nxt').disabled=!cur||saving;$('pdf').disabled=$('prt').disabled=$('tocl').disabled=!cur||saving;if(shown!=sel)finish();const m=marks.get(sel);$('det').hidden=!m;if(m){const g=geo({...m,L:'',W:''});$('dt').textContent=(m.n?m.n+'番 ':'')+KIND[m.t];$('f_dim').hidden=!isC(m);$('f_more').hidden=!isN(m);$('f_txtw').hidden=m.t!='text';$('lL').hidden=m.t=='area';$('lW').hidden=m.t!='rect';$('lS').hidden=m.t!='line';
   if(!(eb&&shown==sel))for(const f in FL){const v=m[FL[f]]??(f=='f_s'?'1':'');if($(f).value!=v&&!(shown==sel&&document.activeElement==$(f)))$(f).value=v}
   $('f_L').placeholder=g.L?'図から '+fmt(g.L):'';$('f_W').placeholder=g.W?'図から '+fmt(g.W):'';result(m);if(open&&innerWidth<=820&&!hasNote(m)&&m.t!='fix')$('side').classList.add('open')}shown=m?sel:null;list()}
 let sumG=new Map;const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
@@ -393,13 +393,16 @@ function icon(){const c=el('canvas');c.width=c.height=256;const x=c.getContext('
 let unsub=null,assets=null,got=false,imp=null,shT=0;
 function empty(h,p,b){$('empty').hidden=!h;if(h){$('eh').textContent=h;$('ep').textContent=p;$('eb').hidden=!b}}
 function saveSheet(k,x){const h={...sheets.get(k),...x};sheets.set(k,h);queue('sheets/'+k,h)}
-function refresh(){const all=[...sheets].sort((a,b)=>a[1].at-b[1].at),names=[...new Set(all.map(x=>x[1].site))];if(!names.includes(site)){const o=LS.g('site');site=names.includes(o)?o:names.at(-1)||'';watchMarks()}
+/* 白紙：前の書類は残したまま、何も出ていない画面にする */
+let blank=!!LS.g('blank');const setBlank=v=>{blank=v;LS.s('blank',v?1:0)};
+$('nxt').onclick=()=>{if(!cur||saving)return;closeNote();closeFix();finish();const ks=pagesOf(),al=[...sheets.keys()],nd=new Set([...sheets.values()].map(h=>h.file||h.name)).size,u=sheet();u.t('次の書類へ進みます',true);u.t('今の「'+docName()+'」を、どうしますか。');u.btn('残して、白紙にする',()=>{u.close();setBlank(true);cur=null;refresh()},true);u.btn('消して、白紙にする',()=>{u.close();setBlank(true);drop(ks)});if(nd>1)u.btn('前の書類も全部消して、白紙にする（'+nd+'件）',()=>{u.close();setBlank(true);drop(al)});u.t('消したものは、元に戻せません。もう保存したPDFは消えません。');u.btn('やめる',u.close)};
+function refresh(){if(blank&&!sheets.size&&got)setBlank(false);const all=[...sheets].sort((a,b)=>a[1].at-b[1].at),names=[...new Set(all.map(x=>x[1].site))];if(!names.includes(site)){const o=LS.g('site');site=names.includes(o)?o:names.at(-1)||'';watchMarks()}
  for(const[k,h]of all){NAMES[k]=h.name;h.scale?scales[k]=h.scale:delete scales[k]}
- const S1=$('site');S1.textContent='';$('sites').textContent='';for(const n of names){const o=el('option',n);o.value=n;S1.append(o);const p=el('option');p.value=n;$('sites').append(p)}S1.value=site;S1.hidden=!names.length;
- KEYS=all.filter(x=>x[1].site==site).map(x=>x[0]);$('tabs').textContent='';for(const k of KEYS){const b=el('button',NAMES[k]);b.role='tab';b.dataset.k=k;b.setAttribute('aria-selected',k==cur);$('tabs').append(b)}
- if(!KEYS.length){cur=null;cb.setTransform(1,0,0,1,0,0);cb.clearRect(0,0,bg.width,bg.height);if(got)empty('書類を入れてください',assets?''+(innerWidth<=820?'PDFや、撮った写真を選べます。':'PDF・写真・エクセル・ワードを、ここへドラッグしてください。')+'図面でも請求書でも、上に線や文字を書いて、書いたままPDFで保存できます。':'図面を入れられるのは、編集できる人だけです。',!!assets);ui();draw();return}
+ const S1=$('site');S1.textContent='';$('sites').textContent='';for(const n of names){const o=el('option',n);o.value=n;S1.append(o);const p=el('option');p.value=n;$('sites').append(p)}if(blank){const o=el('option','前の書類を開く');o.value='';S1.prepend(o)}S1.value=blank?'':site;S1.hidden=!names.length;
+ KEYS=blank?[]:all.filter(x=>x[1].site==site).map(x=>x[0]);$('tabs').textContent='';for(const k of KEYS){const b=el('button',NAMES[k]);b.role='tab';b.dataset.k=k;b.setAttribute('aria-selected',k==cur);$('tabs').append(b)}
+ if(!KEYS.length){cur=null;cb.setTransform(1,0,0,1,0,0);cb.clearRect(0,0,bg.width,bg.height);if(got)empty('書類を入れてください',assets?''+(innerWidth<=820?'PDFや、撮った写真を選べます。':'PDF・写真・エクセル・ワードを、ここへドラッグしてください。')+'図面でも請求書でも、上に線や文字を書いて、書いたままPDFで保存できます。'+(blank?'前の書類は、上の「前の書類を開く」から出せます。':''):'図面を入れられるのは、編集できる人だけです。',!!assets);ui();draw();return}
  empty();if(!KEYS.includes(cur)){const t=LS.g('tab');go(KEYS.includes(t)?t:KEYS[0])}else ui()}
-$('site').onchange=()=>{closeNote();finish();site=$('site').value;LS.s('site',site);cur=null;watchMarks();refresh()};
+$('site').onchange=()=>{if(!$('site').value)return;setBlank(false);closeNote();finish();site=$('site').value;LS.s('site',site);cur=null;watchMarks();refresh()};
 function watchMarks(){unsub?.();unsub=null;marks=new Map;undo=[];redo=[];sel=null;for(const[id,m]of pend)if(m&&!id.includes('/')&&m.site==site)marks.set(id,m);if(!db||!site)return;const at=site;
  unsub=db.collection('marks').where('site','==',at).onSnapshot(s=>{if(at!=site||(s.metadata.fromCache&&!s.size))return;const n=new Map(s.docs.map(d=>[d.id,d.data()]));for(const[id,m]of pend)if(!id.includes('/'))m?m.site==site&&n.set(id,m):n.delete(id);if(eb&&marks.has(eb[0]))n.set(eb[0],marks.get(eb[0]));if(act=='move')n.set(fg._m[0],marks.get(fg._m[0]));marks=n;if(!marks.has(sel))sel=null;ui();draw(1)},()=>say('書き込みを読めませんでした'))}
 /* 書類の名前。何ページかある時は、全部のページの名前がそろって変わる */
@@ -423,7 +426,7 @@ addEventListener('dragover',e=>{e.preventDefault();if(assets)stage.classList.add
 let cm=null;class CM{async fetch({name}){cm??=await TS.json('cmaps.json');if(!cm[name])throw Error(name);return{cMapData:Uint8Array.from(atob(cm[name]),c=>c.charCodeAt(0)),compressionType:1}}}
 const blob=(c,t,q)=>new Promise((o,n)=>c.toBlob(b=>b?o(b):n(Error('blob')),t,q));
 async function store(cv,name,w,h,at,file,fname,ex={}){let b=await blob(cv,'image/png');if(b.size>6e6)b=await blob(cv,'image/jpeg',.88);cv.width=cv.height=0;const r=await assets.upload(b),k=nid();urls[r.id]=r.url;saveSheet(k,{site,name,asset:r.id,w,h,at,file,fname,...ex});return k}
-$('imp').onsubmit=async e=>{e.preventDefault();const n=$('impv').value.trim();if(!n){$('impv').focus();return}const fs=imp;$('imp').hidden=true;imp=null;$('addb').disabled=true;const keep=site!=n;site=n;LS.s('site',n);if(keep){cur=null;watchMarks()}let first=null,bad=[],wn=new Set,i=0,at=Date.now();
+$('imp').onsubmit=async e=>{e.preventDefault();const n=$('impv').value.trim();if(!n){$('impv').focus();return}const fs=imp;setBlank(false);$('imp').hidden=true;imp=null;$('addb').disabled=true;const keep=site!=n;site=n;LS.s('site',n);if(keep){cur=null;watchMarks()}let first=null,bad=[],wn=new Set,i=0,at=Date.now();
  for(const f of fs){i++;const base=f.name.replace(/\.[^.]+$/,''),fid=nid();try{const step=t=>{say(t);if(!D[cur])empty('図面を読み込んでいます',t,false)};step(i+'/'+fs.length+'　'+base);
   const ex=(f.name.match(/\.([a-z]+)$/i)||[])[1]?.toLowerCase();if(/^(xls|doc)$/.test(ex))throw{old:ex=='xls'?'古い形のエクセルです。エクセルで開いて「名前を付けて保存」で .xlsx にしてから入れてください':'古い形のワードです。ワードで開いて「名前を付けて保存」で .docx にしてから入れてください'};
   if(/^(xls|doc)[xm]$/.test(ex)){const o=await Office[ex[0]=='x'?'excel':'word'](await f.arrayBuffer(),BIG,t=>step(t));o.warn.forEach(w=>wn.add(w));let p=0;for(const g of o.pages){p++;let ns={};try{const n=findNums(g.runs.filter(q=>q.c.length).sort((a,b)=>Math.abs(a.b-b.b)<1?a.c[0][1]-b.c[0][1]:a.b-b.b));ns=n.length>600?{many:1}:n.length?{nums:n}:{}}catch(e){console.error(e)}const k=await store(g.cv,base+(o.pages.length>1?' '+p:''),g.w,g.h,at++,fid,base,ns);first??=k}}
