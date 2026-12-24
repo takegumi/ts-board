@@ -122,7 +122,7 @@ header h1 small{display:block;font-size:10px;letter-spacing:.18em;font-weight:60
 <label>メモ<input id="f_memo" autocomplete="off"></label><label>担当<input id="f_who" list="whos" autocomplete="off" placeholder="例 田中"></label><datalist id="whos"></datalist><p id="res"></p><button id="del">この書き込みを消す</button></section>
 <h2>箇所数</h2><div id="sum"></div>
 <h2 id="lh">この図面の書き込み</h2><div id="rows"></div>
-<button id="copy">箇所数をコピー</button><div id="sh"><h2>まとめる</h2><label for="gn">まとめる名前（現場など。同じ名前にすると一つにまとまります）</label><input id="gn" list="sites" autocomplete="off"><p id="sc"></p><p>12月24日 第10版</p></div></aside></main>
+<button id="copy">箇所数をコピー</button><div id="sh"><h2>まとめる</h2><label for="gn">まとめる名前（現場など。同じ名前にすると一つにまとまります）</label><input id="gn" list="sites" autocomplete="off"><p id="sc"></p><p>12月24日 第11版</p></div></aside></main>
 <div id="prn"></div>
 <script src="shim.js"></script>
 <script src="pdf.min.js"></script>
@@ -416,8 +416,13 @@ $('deld').onclick=()=>{if(!cur||saving)return;const ks=pagesOf(),n=[...marks.val
 $('copy').onclick=async()=>{const L=[['現場','項目','図面','箇所数'].join('\t')];for(const[k,o]of sumG)KEYS.forEach((d,i)=>{if(o[i])L.push([site,k,NAMES[d],o[i]].join('\t'))});try{await navigator.clipboard.writeText(L.join('\n'));$('copy').textContent='コピーしました'}catch{$('copy').textContent='コピーできませんでした'}setTimeout(()=>$('copy').textContent='箇所数をコピー',2500)};
 
 /* 図面を入れる */
-const pick=()=>$('file').click();$('addb').onclick=$('eb').onclick=pick;
-function ask(fs){const al=[...fs];fs=al.filter(f=>/pdf$|^image\//.test(f.type)||/\.(pdf|jpe?g|png|webp|gif|bmp|xls[xm]?|doc[xm]?)$/i.test(f.name));if(!assets||!al.length)return;if(!fs.length){note('入れられるのは、PDF・写真・エクセル・ワードです');return}if($('addb').disabled){note('前のファイルを読み込んでいます。終わってから入れてください');return}imp=fs;const b=fs[0].name.replace(/\.[^.]+$/,'')||'名前なし',U=new Set([...sheets.values()].map(h=>h.site));let n=b,i=2;while(U.has(n))n=b+' ('+i+++')';$('impv').value=n;$('imp').requestSubmit()}
+/* アンドロイドは種類を細かく指定すると、選べないファイルが出るので、全部見せて中身で見分ける */
+if(/Android/i.test(navigator.userAgent))$('file').removeAttribute('accept');
+const pick=()=>$('file').click();const okF=f=>/pdf$|^image\//.test(f.type)||/\.(pdf|jpe?g|png|webp|gif|bmp|xls[xm]?|doc[xm]?)$/i.test(f.name);
+const bad1=(t,w)=>{const u=sheet();u.t('開けませんでした',true);u.t(t);if(w)u.t(w);u.btn('別のファイルを選ぶ',()=>{u.close();pick()},true);u.btn('閉じる',u.close)};
+async function kind(f){if(okF(f))return f;let b;try{b=new Uint8Array(await f.slice(0,1024).arrayBuffer())}catch{return f}const h=String.fromCharCode(...b),n=f.name||'書類';if(h.includes('%PDF-'))return new File([f],n+'.pdf',{type:'application/pdf'});if(b[0]==0xff&&b[1]==0xd8)return new File([f],n+'.jpg',{type:'image/jpeg'});if(h.startsWith('\x89PNG'))return new File([f],n+'.png',{type:'image/png'});if(h.startsWith('RIFF')&&h.slice(8,12)=='WEBP')return new File([f],n+'.webp',{type:'image/webp'});if(h.startsWith('PK'))try{const t=await f.text();if(t.includes('word/'))return new File([f],n+'.docx');if(t.includes('xl/'))return new File([f],n+'.xlsx')}catch{}return f}
+$('addb').onclick=$('eb').onclick=pick;
+async function ask(fs){let al=[...fs];if(!al.length)return;if(!assets){bad1('まだ準備ができていません。少し待ってから、もう一度選んでください。');return}al=await Promise.all(al.map(kind));fs=al.filter(okF);if(!fs.length){bad1('「'+(al[0].name||'このファイル')+'」は、入れられない種類です。','入れられるのは、PDF・写真・エクセル・ワードです。');return}if($('addb').disabled){note('前のファイルを読み込んでいます。終わってから入れてください');return}imp=fs;const b=fs[0].name.replace(/\.[^.]+$/,'')||'名前なし',U=new Set([...sheets.values()].map(h=>h.site));let n=b,i=2;while(U.has(n))n=b+' ('+i+++')';$('impv').value=n;$('imp').onsubmit({preventDefault(){}})}
 /* まとめる名前を変える。同じ名前にすると、1つにまとまる */
 $('gn').onchange=()=>{const v=$('gn').value.trim(),h=sheets.get(cur);if(!h||!v||v==h.site){$('gn').value=h?.site||'';return}regroup(v)};
 function regroup(v){closeNote();finish();const k0=cur,ks=pagesOf(),M=[...marks].filter(([,m])=>ks.includes(m.d));for(const[id,m]of M)queue(id,{...m,site:v});for(const k of ks){const x={...sheets.get(k),site:v};sheets.set(k,x);queue('sheets/'+k,x)}site=v;LS.s('site',v);LS.s('tab',k0);cur=null;watchMarks();refresh()}
@@ -426,7 +431,7 @@ addEventListener('dragover',e=>{e.preventDefault();if(assets)stage.classList.add
 let cm=null;class CM{async fetch({name}){cm??=await TS.json('cmaps.json');if(!cm[name])throw Error(name);return{cMapData:Uint8Array.from(atob(cm[name]),c=>c.charCodeAt(0)),compressionType:1}}}
 const blob=(c,t,q)=>new Promise((o,n)=>c.toBlob(b=>b?o(b):n(Error('blob')),t,q));
 async function store(cv,name,w,h,at,file,fname,ex={}){let b=await blob(cv,'image/png');if(b.size>6e6)b=await blob(cv,'image/jpeg',.88);cv.width=cv.height=0;const r=await assets.upload(b),k=nid();urls[r.id]=r.url;saveSheet(k,{site,name,asset:r.id,w,h,at,file,fname,...ex});return k}
-$('imp').onsubmit=async e=>{e.preventDefault();const n=$('impv').value.trim();if(!n){$('impv').focus();return}const fs=imp;setBlank(false);$('imp').hidden=true;imp=null;$('addb').disabled=true;const keep=site!=n;site=n;LS.s('site',n);if(keep){cur=null;watchMarks()}let first=null,bad=[],wn=new Set,i=0,at=Date.now();
+$('imp').onsubmit=async e=>{e.preventDefault();const n=$('impv').value.trim();if(!n){$('impv').focus();return}const fs=imp,wasB=blank;setBlank(false);$('imp').hidden=true;imp=null;$('addb').disabled=true;const keep=site!=n;site=n;LS.s('site',n);if(keep){cur=null;watchMarks()}let first=null,bad=[],wn=new Set,i=0,at=Date.now();
  for(const f of fs){i++;const base=f.name.replace(/\.[^.]+$/,''),fid=nid();try{const step=t=>{say(t);if(!D[cur])empty('図面を読み込んでいます',t,false)};step(i+'/'+fs.length+'　'+base);
   const ex=(f.name.match(/\.([a-z]+)$/i)||[])[1]?.toLowerCase();if(/^(xls|doc)$/.test(ex))throw{old:ex=='xls'?'古い形のエクセルです。エクセルで開いて「名前を付けて保存」で .xlsx にしてから入れてください':'古い形のワードです。ワードで開いて「名前を付けて保存」で .docx にしてから入れてください'};
   if(/^(xls|doc)[xm]$/.test(ex)){const o=await Office[ex[0]=='x'?'excel':'word'](await f.arrayBuffer(),BIG,t=>step(t));o.warn.forEach(w=>wn.add(w));let p=0;for(const g of o.pages){p++;let ns={};try{const n=findNums(g.runs.filter(q=>q.c.length).sort((a,b)=>Math.abs(a.b-b.b)<1?a.c[0][1]-b.c[0][1]:a.b-b.b));ns=n.length>600?{many:1}:n.length?{nums:n}:{}}catch(e){console.error(e)}const k=await store(g.cv,base+(o.pages.length>1?' '+p:''),g.w,g.h,at++,fid,base,ns);first??=k}}
@@ -434,7 +439,7 @@ $('imp').onsubmit=async e=>{e.preventDefault();const n=$('impv').value.trim();if
   else{pdfjsLib.GlobalWorkerOptions.workerSrc=TS.js('pdf.worker.min.js');const d=await pdfjsLib.getDocument({data:await f.arrayBuffer(),CMapReaderFactory:CM,cMapUrl:'cmaps/',cMapPacked:true,useWorkerFetch:false}).promise;
    for(let p=1;p<=d.numPages;p++){step(i+'/'+fs.length+'　'+base+(d.numPages>1?'　'+p+'/'+d.numPages+'ページ':''));const g=await d.getPage(p),v1=g.getViewport({scale:1}),v=g.getViewport({scale:BIG/Math.max(v1.width,v1.height)}),c=el('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);await g.render({canvasContext:c.getContext('2d'),viewport:v,background:'#fff'}).promise;let ex={};try{ex=await pdfNums(g,v1)}catch(e){console.error(e)}const k=await store(c,base+(d.numPages>1?' '+p:''),v1.width,v1.height,at++,fid,base,ex);first??=k;g.cleanup()}d.destroy()}}
   catch(x){console.error(x);bad.push(base+(x?.old?'（'+x.old+'）':x?.name=='PasswordException'?'（パスワード付き）':/^(xls|doc)[xm]$/i.test(f.name.split('.').pop())?'（読めませんでした。PDFにしてから入れてください）':x?.code=='quota_or_state'?'（保存の空きがありません）':''))}}
- $('addb').disabled=false;if(first)cur=null,LS.s('tab',first);refresh();if(bad.length){say('入らなかった書類があります');$('tip').textContent='入らなかった書類：'+bad.join('、')}else if(wn.size)note([...wn].join('　'))};
+ $('addb').disabled=false;if(first)cur=null,LS.s('tab',first);else if(wasB){setBlank(true);cur=null}refresh();if(bad.length){say('入らなかった書類があります');$('tip').textContent='入らなかった書類：'+bad.join('、');bad1(bad.join('、'),/（/.test(bad[0])?'':'ファイルが壊れているか、まだスマホに保存されていないかもしれません。一回「ファイル」や「ダウンロード」に保存してから、選び直してください。')}else if(wn.size)note([...wn].join('　'))};
 
 setTool(innerWidth<=820?'sel':'line');say('準備中');ui();empty('準備しています','少しお待ちください。',false);
 const dlReady=(async()=>{downloads=await window.claude?.use?.('downloads')??null;$('png').hidden=!downloads})().catch(()=>{});
